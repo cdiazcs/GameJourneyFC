@@ -1,67 +1,31 @@
-# ===== Python =====
+# Python
 .venv/
-venv/
-env/
 __pycache__/
-*.py[cod]
-*.egg-info/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-build/
-*.whl
+*.pyc
 
-# ===== Node / Vite =====
+# Node.js y Vite
 node_modules/
 web/dist/
-web/.vite/
 .vite/
-*.local
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
 
-# ===== Material fuente pesado o privado =====
+# Archivos pesados
 *.zip
 *.mp4
 *.mov
-*.avi
-*.mkv
 *.ply
 fotos/
 videos/
-raw/
 frames/
-datasets/
-checkpoints/
-training/
-*.ckpt
-*.pth
 
-# ===== Variables de entorno y secretos =====
+# Variables de entorno
 .env
-.env.*
-!.env.example
-*.pem
-*.key
-*.p12
 
-# 
-.vscode/*
-!.vscode/extensions.json
+# Configuración local
+.vscode/
 .idea/
 .claude/settings.local.json
-*.swp
-*~
 
-# ===== Sistema operativo =====
+# Archivos temporales
+*.log
 .DS_Store
 Thumbs.db
-
-# ===== Archivos temporales =====
-*.tmp
-*.bak
-*.log
