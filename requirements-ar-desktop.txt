@@ -1,0 +1,3 @@
+# Usar en un entorno virtual separado para evitar conflictos con opencv-python-headless.
+numpy>=1.26,<3
+opencv-python>=4.8,<5

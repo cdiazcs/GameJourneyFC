@@ -1,0 +1,52 @@
+# ===== Python =====
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ===== Node / Vite (web/) =====
+node_modules/
+web/dist/
+web/.vite/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ===== Material fuente pesado o privado =====
+# Fotos y vídeos originales (solo se versionan las imágenes ya reducidas de web/public/)
+*.zip
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.ply
+fotos/
+videos/
+raw/
+frames/
+
+# ===== Variables de entorno / secretos =====
+.env
+.env.*
+!.env.example
+
+# ===== Editores y sistema =====
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+
+.claude/settings.local.json
