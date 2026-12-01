@@ -10,11 +10,14 @@ __pycache__/
 .ruff_cache/
 .coverage
 htmlcov/
+build/
+*.whl
 
-# ===== Node / Vite (web/) =====
+# ===== Node / Vite =====
 node_modules/
 web/dist/
 web/.vite/
+.vite/
 *.local
 npm-debug.log*
 yarn-debug.log*
@@ -22,7 +25,6 @@ yarn-error.log*
 pnpm-debug.log*
 
 # ===== Material fuente pesado o privado =====
-# Fotos y vídeos originales (solo se versionan las imágenes ya reducidas de web/public/)
 *.zip
 *.mp4
 *.mov
@@ -33,20 +35,33 @@ fotos/
 videos/
 raw/
 frames/
+datasets/
+checkpoints/
+training/
+*.ckpt
+*.pth
 
-# ===== Variables de entorno / secretos =====
+# ===== Variables de entorno y secretos =====
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.p12
 
-# ===== Editores y sistema =====
+# 
 .vscode/*
 !.vscode/extensions.json
 .idea/
+.claude/settings.local.json
 *.swp
 *~
+
+# ===== Sistema operativo =====
 .DS_Store
 Thumbs.db
 
-
-.claude/settings.local.json
+# ===== Archivos temporales =====
+*.tmp
+*.bak
+*.log
