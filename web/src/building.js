@@ -97,6 +97,8 @@ export function makeBuilding(data,scene){
             mesh.castShadow=true;
             mesh.receiveShadow=true;
 
+             mesh.frustumCulled = true;
+
             list.forEach((o,i)=>{
                 mesh.setMatrixAt(
                     i,
