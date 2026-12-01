@@ -115,7 +115,10 @@ async function main(){
         const dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*speed*dt/norm;
         const ox=p.x,oz=p.z;
         
-        movePlayer(p,dx,dz,dt,world.solids,world.surfaces);
+        // AQUI ESTA LA MAGIA DEL SALTO (Tarea 6)
+        const isJumping = keys.has('Space');
+        movePlayer(p, dx, dz, dt, world.solids, world.surfaces, isJumping);
+        
         if(p.y< -3)reset();
         
         const moving=Math.hypot(p.x-ox,p.z-oz)>.001;
