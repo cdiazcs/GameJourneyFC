@@ -1,12 +1,16 @@
 
 import * as THREE from 'three';
 import {readGraphicsSettings} from './graphics-settings.js';
+import {effectiveComponents, isTransparentPass} from './graphics-controls.js';
+import {createGraphicsPanel} from './graphics-panel.js';
 
 import vertexShader from './shaders/phong.vert?raw';
 import fragmentShader from './shaders/phong.frag?raw';
 
-// Una configuración por carga de página; también funciona sin parámetros en AR.
-const graphicsSettings=readGraphicsSettings(globalThis.location?.search ?? '');
+// Valores iniciales por URL; el panel permite cambiarlos sin recargar.
+const graphicsSettings={...readGraphicsSettings(globalThis.location?.search ?? ''), diffuse:1, specular:1};
+const ambientTint=new THREE.Color(0x8796a8);
+let graphicsPanel;
 
 export function academicMaterial(color, map=null, alpha=1, options={}){
 
@@ -24,7 +28,7 @@ export function academicMaterial(color, map=null, alpha=1, options={}){
             uvTileSize:{value:new THREE.Vector2(...(options.uvTileSize ?? [0,0]))},
 
             // Nuevos controles de iluminación
-            ambientColor:{value:new THREE.Color(0x8796a8).multiplyScalar(graphicsSettings.ambient)},
+            ambientColor:{value:ambientTint.clone().multiplyScalar(graphicsSettings.ambient)},
             shadowsEnabled:{value:graphicsSettings.shadowsEnabled}
         }
     ]);
@@ -48,6 +52,12 @@ export function updateAcademic(materials,camera,mode,components,sun){
 
     camera.updateMatrixWorld();
 
+    if(graphicsPanel===undefined){
+        graphicsPanel=createGraphicsPanel(graphicsSettings,components);
+    }
+    graphicsPanel?.sync(components,mode);
+    const weights=effectiveComponents(components,graphicsSettings);
+
     // Three.js actualiza las luces en espacio de vista por cada cámara.
     // Conservamos la firma para el recorrido y AR; sun ya no es necesario.
     for(const m of Object.values(materials)){
@@ -58,6 +68,16 @@ export function updateAcademic(materials,camera,mode,components,sun){
 
         m.wireframe=mode===1;
 
-        m.uniforms.components.value.set(...components);
+        m.uniforms.components.value.set(...weights);
+        m.uniforms.ambientColor.value.copy(ambientTint).multiplyScalar(graphicsSettings.ambient);
+        m.uniforms.shadowsEnabled.value=graphicsSettings.shadowsEnabled;
+
+        // Los modos técnicos deben representar la superficie más próxima, incluso si es vidrio.
+        const transparent=isTransparentPass(m.uniforms.alpha.value,mode);
+        if(m.transparent!==transparent){
+            m.transparent=transparent;
+            m.depthWrite=!transparent;
+            m.needsUpdate=true;
+        }
     }
 }
