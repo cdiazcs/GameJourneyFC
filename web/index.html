@@ -1,1 +1,26 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>UNI Ciencias Explorer</title></head><body><div id="hud"><small>UNI · FACULTAD DE CIENCIAS</small><h1>Pabellón R</h1><p id="floor">Exterior</p><small id="stats"></small><p>Modo: <span id="mode">Phong</span></p><a href="./ar.html" style="pointer-events:auto;color:white">Realidad aumentada · fotografías</a></div><div id="help">WASD / flechas · caminar &nbsp; | &nbsp; arrastrar ratón · cámara &nbsp; | &nbsp; Shift · correr &nbsp; | &nbsp; T · modos gráficos | 1/2/3 · luces &nbsp; | &nbsp; R · reiniciar</div><div id="status">Cargando escenario…</div><script type="module" src="/src/main.js"></script></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>UNI Ciencias Explorer</title>
+</head>
+<body>
+    <div id="hud">
+        <small>UNI · FACULTAD DE CIENCIAS</small>
+        <h1>Pabellón R</h1>
+        <p id="floor">Exterior</p>
+        <small id="stats"></small>
+        <p>Modo: <span id="mode">Phong</span></p>
+        <a href="./ar.html" style="pointer-events:auto;color:white">Realidad aumentada · fotografías</a>
+    </div>
+
+    <!-- Canvas del minimapa -->
+    <canvas id="minimap" width="200" height="200"></canvas>
+
+    <div id="help">WASD / flechas · caminar &nbsp; | &nbsp; arrastrar ratón · cámara &nbsp; | &nbsp; Shift · correr &nbsp; | &nbsp; T · modos gráficos | 1/2/3 · luces &nbsp; | &nbsp; R · reiniciar</div>
+    <div id="status">Cargando escenario…</div>
+    
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
