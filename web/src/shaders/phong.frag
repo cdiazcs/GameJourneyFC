@@ -33,9 +33,8 @@ uniform bool receiveShadow;
 // ==========================================
 // ILUMINACIÓN PHONG MEJORADA
 // ==========================================
-void main(){
+vec3 phongLighting(vec3 N){
 
-    vec3 N=normalize(vNormal);
     // Dirección constante por cámara; no depende de la posición del fragmento.
     vec3 L=vec3(0.0,1.0,0.0);
     vec3 lightColor=vec3(0.0);
@@ -43,7 +42,8 @@ void main(){
         L=normalize(directionalLights[0].direction);
         lightColor=directionalLights[0].color*0.65;
     #endif
-    vec3 V=normalize(-vViewPosition);
+    // En proyección ortográfica todos los rayos de visión son paralelos.
+    vec3 V=isOrthographic?vec3(0.0,0.0,1.0):normalize(-vViewPosition);
     vec3 R=reflect(-L,N);
 
     // Luz difusa
@@ -64,7 +64,7 @@ void main(){
     // PCF solo si se solicita y hay algún componente de iluminación directa.
     // shadows=0 permite aislar artefactos sin modificar las luces ni la geometría.
     float shadow=1.0;
-    if(mode==0 && shadowsEnabled && (components.y>0.0 || components.z>0.0)){
+    if(shadowsEnabled && d>0.0 && (components.y>0.0 || components.z>0.0)){
         shadow=getShadowMask();
     }
 
@@ -84,19 +84,24 @@ void main(){
     vec3 specular=lightColor*(specularStrength*s*shadow);
 
     // Componentes independientes del modelo de Phong
-    vec3 lit=ambient*components.x
+    return ambient*components.x
         +diffuse*components.y
         +specular*components.z;
+}
+
+void main(){
+    vec3 N=normalize(vNormal);
+    vec3 lit;
 
     // ==========================================
     // MODOS DE VISUALIZACIÓN
     // ==========================================
     if(mode==1){
         lit=N*0.5+0.5;
-    }
-
-    if(mode==2){
+    }else if(mode==2){
         lit=vec3(gl_FragCoord.z);
+    }else{
+        lit=phongLighting(N);
     }
 
     gl_FragColor=vec4(

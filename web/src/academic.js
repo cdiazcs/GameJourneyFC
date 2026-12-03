@@ -9,7 +9,9 @@ import fragmentShader from './shaders/phong.frag?raw';
 
 // Valores iniciales por URL; el panel permite cambiarlos sin recargar.
 const graphicsSettings={...readGraphicsSettings(globalThis.location?.search ?? ''), diffuse:1, specular:1};
-const ambientTint=new THREE.Color(0x8796a8);
+// Relleno ambiental de tono casi neutro para conservar detalle en interiores.
+// THREE.Color convierte el valor sRGB a espacio lineal antes de multiplicar.
+const ambientTint=new THREE.Color(0xc4ccd5);
 let graphicsPanel;
 
 export function academicMaterial(color, map=null, alpha=1, options={}){
