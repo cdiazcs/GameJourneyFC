@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import vertexShader from './shaders/phong.vert?raw';
 import fragmentShader from './shaders/phong.frag?raw';
 
-export function academicMaterial(color, map=null, alpha=1){
+export function academicMaterial(color, map=null, alpha=1, options={}){
 
     const uniforms=THREE.UniformsUtils.merge([
         THREE.UniformsLib.lights,
@@ -15,11 +15,12 @@ export function academicMaterial(color, map=null, alpha=1){
             alpha:{value:alpha},
             mode:{value:0},
             components:{value:new THREE.Vector3(1,1,1)},
-            lightView:{value:new THREE.Vector3()},
+            specularStrength:{value:options.specularStrength ?? 0.16},
+            shininess:{value:options.shininess ?? 48},
+            uvTileSize:{value:new THREE.Vector2(...(options.uvTileSize ?? [0,0]))},
 
             // Nuevos controles de iluminación
-            ambientColor:{value:new THREE.Color(0x8796a8).multiplyScalar(0.28)},
-            lightColor:{value:new THREE.Color(0xfff3de)}
+            ambientColor:{value:new THREE.Color(0x8796a8).multiplyScalar(0.28)}
         }
     ]);
 
@@ -42,18 +43,9 @@ export function updateAcademic(materials,camera,mode,components,sun){
 
     camera.updateMatrixWorld();
 
-    const light=new THREE.Vector3(-20,28,12);
-
-    light.copy(sun.position).applyMatrix4(camera.matrixWorldInverse);
-
-    // Color e intensidad reales de la luz solar
-    const solarColor=sun.color.clone().multiplyScalar(sun.intensity*0.65);
-
+    // Three.js actualiza las luces en espacio de vista por cada cámara.
+    // Conservamos la firma para el recorrido y AR; sun ya no es necesario.
     for(const m of Object.values(materials)){
-
-        m.uniforms.lightView.value.copy(light);
-
-        m.uniforms.lightColor.value.copy(solarColor);
 
         m.uniforms.mode.value=
             mode===2?1:
