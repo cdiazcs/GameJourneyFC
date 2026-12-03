@@ -13,6 +13,7 @@ uniform int mode;
 uniform vec3 components;
 uniform float specularStrength;
 uniform float shininess;
+uniform bool shadowsEnabled;
 
 // Uniforms de luces y sombras de Three.js r160.
 #if NUM_DIR_LIGHTS > 0
@@ -60,9 +61,10 @@ void main(){
         color*=texture2D(colorMap,vUV).rgb;
     }
 
-    // PCF según la configuración del renderer. Sin mapa, devuelve 1.
+    // PCF solo si se solicita y hay algún componente de iluminación directa.
+    // shadows=0 permite aislar artefactos sin modificar las luces ni la geometría.
     float shadow=1.0;
-    if(mode==0){
+    if(mode==0 && shadowsEnabled && (components.y>0.0 || components.z>0.0)){
         shadow=getShadowMask();
     }
 

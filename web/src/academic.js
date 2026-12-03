@@ -1,8 +1,12 @@
 
 import * as THREE from 'three';
+import {readGraphicsSettings} from './graphics-settings.js';
 
 import vertexShader from './shaders/phong.vert?raw';
 import fragmentShader from './shaders/phong.frag?raw';
+
+// Una configuración por carga de página; también funciona sin parámetros en AR.
+const graphicsSettings=readGraphicsSettings(globalThis.location?.search ?? '');
 
 export function academicMaterial(color, map=null, alpha=1, options={}){
 
@@ -20,7 +24,8 @@ export function academicMaterial(color, map=null, alpha=1, options={}){
             uvTileSize:{value:new THREE.Vector2(...(options.uvTileSize ?? [0,0]))},
 
             // Nuevos controles de iluminación
-            ambientColor:{value:new THREE.Color(0x8796a8).multiplyScalar(0.28)}
+            ambientColor:{value:new THREE.Color(0x8796a8).multiplyScalar(graphicsSettings.ambient)},
+            shadowsEnabled:{value:graphicsSettings.shadowsEnabled}
         }
     ]);
 
