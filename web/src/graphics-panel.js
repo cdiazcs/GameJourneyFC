@@ -1,4 +1,5 @@
 import {resetGraphicsControls} from './graphics-controls.js';
+import {createFrameBenchmark} from './frame-benchmark.js';
 import './graphics-panel.css';
 
 // El panel solo pertenece al recorrido. AR comparte el material, no esta interfaz.
@@ -26,6 +27,10 @@ export function createGraphicsPanel(settings, initialComponents, doc = globalThi
             <label class="graphics-toggle"><input type="checkbox" data-shadows> Recibir sombras PCF</label>
             <p class="graphics-caption" data-mode-note></p>
             <button type="button" data-reset>Restablecer iluminación</button>
+            <div class="graphics-benchmark">
+                <button type="button" data-benchmark>Medir rendimiento (10 s)</button>
+                <p class="graphics-caption" data-benchmark-result aria-live="polite">Mantén fija la cámara y no cambies los controles durante la medición.</p>
+            </div>
         </div>`;
     const toggles = [...panel.querySelectorAll('[data-component]')];
     const ranges = [...panel.querySelectorAll('[data-setting]')].map(input => ({
@@ -33,6 +38,28 @@ export function createGraphicsPanel(settings, initialComponents, doc = globalThi
     }));
     const shadows = panel.querySelector('[data-shadows]');
     const note = panel.querySelector('[data-mode-note]');
+    const benchmark = createFrameBenchmark();
+    const benchmarkButton = panel.querySelector('[data-benchmark]');
+    const benchmarkResult = panel.querySelector('[data-benchmark-result]');
+    let currentMode = 0;
+    let initialConfig = '';
+    const config = () => JSON.stringify([currentMode, ...components, settings.ambient,
+        settings.diffuse, settings.specular, settings.shadowsEnabled]);
+    function finishBenchmark(message) {
+        benchmark.cancel();
+        benchmarkButton.disabled = false;
+        benchmarkResult.textContent = message;
+    }
+    benchmarkButton.addEventListener('click', () => {
+        initialConfig = config();
+        benchmark.start();
+        benchmarkButton.disabled = true;
+        benchmarkResult.textContent = 'Midiendo… mantén la cámara fija durante 10 s.';
+        benchmarkButton.blur();
+    });
+    doc.addEventListener('visibilitychange', () => {
+        if (doc.hidden && benchmark.active) finishBenchmark('Medición cancelada: pestaña oculta.');
+    });
     toggles.forEach((input, index) => input.addEventListener('change', () => {
         components[index] = Number(input.checked);
     }));
@@ -48,6 +75,19 @@ export function createGraphicsPanel(settings, initialComponents, doc = globalThi
     });
     function sync(nextComponents, mode) {
         components = nextComponents;
+        currentMode = mode;
+        if (benchmark.active) {
+            if (doc.hidden || config() !== initialConfig) {
+                finishBenchmark('Medición cancelada: cambió la configuración o se ocultó la pestaña.');
+            } else {
+                const result = benchmark.sample(globalThis.performance.now());
+                if (result) {
+                    finishBenchmark(`${result.fps.toFixed(1)} FPS medios · ${result.meanMs.toFixed(2)} ms medios · ` +
+                        `P95 ${result.p95Ms.toFixed(2)} ms · máximo ${result.maxMs.toFixed(2)} ms · ` +
+                        `${result.frames} intervalos / ${result.seconds.toFixed(2)} s`);
+                }
+            }
+        }
         toggles.forEach((input, index) => {
             const checked = Boolean(components[index]);
             if (input.checked !== checked) input.checked = checked;

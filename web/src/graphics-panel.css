@@ -28,3 +28,6 @@
     #graphics-panel:not([open]) { width: auto; }
     #graphics-panel[open] { top: 54px; }
 }
+
+#graphics-panel .graphics-benchmark { display: grid; gap: 6px; border-top: 1px solid #ffffff30; padding-top: 9px; }
+#graphics-panel button:disabled { opacity: .65; cursor: default; }
