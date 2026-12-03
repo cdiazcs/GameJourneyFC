@@ -1,74 +1,132 @@
+
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-// Avatar procedural original: articulaciones jerárquicas y ciclo de marcha.
-export function makePlayer(){
-    const group = new THREE.Group(); 
-    const cloth = new THREE.MeshStandardMaterial({color:0x273f64});
-    const skin = new THREE.MeshStandardMaterial({color:0xc99069});
-    const pants = new THREE.MeshStandardMaterial({color:0x263139});
-    const bag = new THREE.MeshStandardMaterial({color:0xa14439});
+export function makePlayer() {
+    // Grupo principal: posición y orientación controladas por main.js
+    const group = new THREE.Group();
 
-    function part(parent,mat,size,pos){
-        const m = new THREE.Mesh(new THREE.BoxGeometry(...size),mat);
-        m.position.set(...pos);
-        parent.add(m);
-        return m;
-    }
+    // Grupo interno: permite corregir la orientación original del GLB
+    const modelPivot = new THREE.Group();
+    group.add(modelPivot);
 
-    // Construcción del cuerpo (Transformaciones jerárquicas)
-    part(group,cloth,[.46,.56,.28],[0,1.03,0]); // Torso
-    part(group,skin,[.27,.29,.27],[0,1.49,0]);  // Cabeza
-    part(group,pants,[.29,.09,.29],[0,1.65,0]); // Pelo
-    part(group,bag,[.39,.46,.17],[0,1.05,.22]); // Mochila
+    let mixer = null;
+    const actions = {};
+    let currentAction = null;
 
-    const legs = [], arms = [];
-    
-    for(const side of [-1,1]){
-        // Piernas
-        const leg = new THREE.Group();
-        leg.position.set(side*.12,.73,0);
-        group.add(leg);
-        part(leg,pants,[.18,.62,.21],[0,-.31,0]); // Muslo/Pierna
-        part(leg,pants,[.20,.12,.31],[0,-.66,-.05]); // Zapato
-        legs.push(leg);
-        
-        // Brazos
-        const arm = new THREE.Group();
-        arm.position.set(side*.31,1.22,0);
-        group.add(arm);
-        part(arm,cloth,[.15,.37,.17],[0,-.18,0]); // Manga
-        part(arm,skin,[.13,.20,.15],[0,-.44,0]);  // Mano
-        arms.push(arm);
-    }
+    const loader = new GLTFLoader();
+
+    // Ajuste de orientación del modelo.
+    // Si el personaje sigue mirando hacia atrás, prueba Math.PI.
+    const MODEL_ROTATION_Y = 0;
+
+    loader.load(
+        import.meta.env.BASE_URL + 'models/man-in-hoodie.glb',
+
+        (gltf) => {
+            const model = gltf.scene;
+
+            // Corregir orientación original del modelo
+            model.rotation.y = MODEL_ROTATION_Y;
+
+            // Activar sombras
+            model.traverse((object) => {
+                if (object.isMesh) {
+                    object.castShadow = true;
+                    object.receiveShadow = true;
+                }
+            });
+
+            modelPivot.add(model);
+
+            // Configurar animaciones
+            mixer = new THREE.AnimationMixer(model);
+
+            console.log(
+                'Animaciones encontradas en el GLB:',
+                gltf.animations.map(animation => animation.name)
+            );
+
+            gltf.animations.forEach((clip) => {
+                actions[clip.name.toLowerCase()] =
+                    mixer.clipAction(clip);
+            });
+
+            // Buscar animación idle
+            const idleAction =
+                actions['idle'] ||
+                actions['idle_2'] ||
+                actions['breathing'] ||
+                actions['standing'] ||
+                null;
+
+            if (idleAction) {
+                currentAction = idleAction;
+                currentAction.play();
+            } else if (gltf.animations.length > 0) {
+                currentAction = mixer.clipAction(gltf.animations[0]);
+                currentAction.play();
+            }
+
+        },
+
+        undefined,
+
+        (error) => {
+            console.error('Error cargando el modelo GLB:', error);
+        }
+    );
 
     return {
         group,
-        // Tarea 2: Caminar, correr y reposo (Máquina de estados)
-        animate(t, state) {
-            let speedMult = 0;
-            let amplitude = 0;
 
-            if (state === 'run') {
-                speedMult = 14; // Más rápido
-                amplitude = 0.75; // Zancada más amplia
-            } else if (state === 'walk') {
-                speedMult = 9; 
-                amplitude = 0.45; 
-            } else {
-                // Estado de reposo (Idle) - Animación de respiración sutil
-                legs[0].rotation.x = THREE.MathUtils.lerp(legs[0].rotation.x, 0, 0.1);
-                legs[1].rotation.x = THREE.MathUtils.lerp(legs[1].rotation.x, 0, 0.1);
-                arms[0].rotation.x = THREE.MathUtils.lerp(arms[0].rotation.x, 0, 0.1);
-                arms[1].rotation.x = THREE.MathUtils.lerp(arms[1].rotation.x, 0, 0.1);
-                return;
+        animate(t, state, dt) {
+            // Actualizar animaciones con el tiempo real
+            if (mixer) {
+                mixer.update(dt || 0.016);
             }
 
-            // Animación de caminata/carrera
-            const a = Math.sin(t * speedMult) * amplitude;
-            legs[0].rotation.x = a;
-            legs[1].rotation.x = -a;
-            arms[0].rotation.x = -a;
-            arms[1].rotation.x = a;
+            if (!mixer) return;
+
+            // Identificar animaciones disponibles
+            const runAction =
+                actions['run'] ||
+                actions['running'] ||
+                actions['run_forward'];
+
+            const walkAction =
+                actions['walk'] ||
+                actions['walking'] ||
+                actions['walk_forward'];
+
+            const idleAction =
+                actions['idle'] ||
+                actions['idle_2'] ||
+                actions['breathing'] ||
+                actions['standing'];
+
+            let nextAction = null;
+
+            if (state === 'run' && runAction) {
+                nextAction = runAction;
+            } else if (state === 'walk' && walkAction) {
+                nextAction = walkAction;
+            } else if (idleAction) {
+                nextAction = idleAction;
+            }
+
+            // Transición suave entre animaciones
+            if (nextAction && nextAction !== currentAction) {
+                if (currentAction) {
+                    currentAction.fadeOut(0.2);
+                }
+
+                nextAction.reset();
+                nextAction.fadeIn(0.2);
+                nextAction.play();
+
+                currentAction = nextAction;
+            }
         }
     };
 }
