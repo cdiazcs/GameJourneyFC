@@ -2,67 +2,69 @@
 varying vec3 vNormal;
 varying vec3 vViewPosition;
 varying vec2 vUV;
-varying vec4 vShadowCoord;
 
 uniform vec3 baseColor;
-uniform vec3 lightView;
 uniform vec3 ambientColor;
-uniform vec3 lightColor;
 
 uniform sampler2D colorMap;
 uniform bool useMap;
 uniform float alpha;
 uniform int mode;
 uniform vec3 components;
+uniform float specularStrength;
+uniform float shininess;
+uniform bool shadowsEnabled;
 
-uniform sampler2D directionalShadowMap[1];
-uniform vec2 directionalShadowMapSize;
+#ifdef USE_CLASSROOM_AMBIENT
+    varying vec3 vBuildingPosition;
+    uniform vec4 classroomX[3];
+    uniform vec4 classroomY;
+    uniform vec4 classroomZ;
+    uniform float classroomAmbientGain;
 
-// ==========================================
-// SOMBRAS SUAVIZADAS PCF
-// ==========================================
-float getShadow(
-    sampler2D shadowMap,
-    vec2 shadowMapSize,
-    vec4 shadowCoord
-){
-    vec3 coord=shadowCoord.xyz/shadowCoord.w;
-
-    if(
-        coord.x<0.0 || coord.x>1.0 ||
-        coord.y<0.0 || coord.y>1.0 ||
-        coord.z<0.0 || coord.z>1.0
-    ){
-        return 1.0;
+    float axisFalloff(float p,vec4 edges){
+        return smoothstep(edges.x,edges.y,p)*(1.0-smoothstep(edges.z,edges.w,p));
     }
 
-    float shadow=0.0;
+    float classroomWeight(){
+        float yz=axisFalloff(vBuildingPosition.y,classroomY)*axisFalloff(vBuildingPosition.z,classroomZ);
+        if(yz==0.0) return 0.0;
 
-    vec2 texelSize=1.0/shadowMapSize;
-
-    for(int x=-1;x<=1;x++){
-        for(int y=-1;y<=1;y++){
-
-            float depth=texture2D(
-                shadowMap,
-                coord.xy+vec2(float(x),float(y))*texelSize
-            ).r;
-
-            shadow+=(coord.z-0.0015>depth)?0.0:1.0;
-        }
+        float x=vBuildingPosition.x;
+        float across=max(axisFalloff(x,classroomX[0]),axisFalloff(x,classroomX[1]));
+        return yz*max(across,axisFalloff(x,classroomX[2]));
     }
+#endif
 
-    return shadow/9.0;
-}
+// Uniforms de luces y sombras de Three.js r160.
+#if NUM_DIR_LIGHTS > 0
+    struct DirectionalLight {
+        vec3 direction;
+        vec3 color;
+    };
+    uniform DirectionalLight directionalLights[NUM_DIR_LIGHTS];
+#endif
+
+uniform bool receiveShadow;
+#include <common>
+#include <packing>
+#include <shadowmap_pars_fragment>
+#include <shadowmask_pars_fragment>
 
 // ==========================================
 // ILUMINACIÓN PHONG MEJORADA
 // ==========================================
-void main(){
+vec3 phongLighting(vec3 N){
 
-    vec3 N=normalize(vNormal);
-    vec3 L=normalize(lightView-vViewPosition);
-    vec3 V=normalize(-vViewPosition);
+    // Dirección constante por cámara; no depende de la posición del fragmento.
+    vec3 L=vec3(0.0,1.0,0.0);
+    vec3 lightColor=vec3(0.0);
+    #if NUM_DIR_LIGHTS > 0
+        L=normalize(directionalLights[0].direction);
+        lightColor=directionalLights[0].color*0.65;
+    #endif
+    // En proyección ortográfica todos los rayos de visión son paralelos.
+    vec3 V=isOrthographic?vec3(0.0,0.0,1.0):normalize(-vViewPosition);
     vec3 R=reflect(-L,N);
 
     // Luz difusa
@@ -70,7 +72,7 @@ void main(){
 
     // Reflejo especular
     float s=d>0.0
-        ?pow(max(dot(R,V),0.0),48.0)
+        ?pow(max(dot(R,V),0.0),shininess)
         :0.0;
 
     // Color base
@@ -80,21 +82,22 @@ void main(){
         color*=texture2D(colorMap,vUV).rgb;
     }
 
-    // Sombras
+    // PCF solo si se solicita y hay algún componente de iluminación directa.
+    // shadows=0 permite aislar artefactos sin modificar las luces ni la geometría.
     float shadow=1.0;
-
-    if(mode==0){
-        shadow=getShadow(
-            directionalShadowMap[0],
-            directionalShadowMapSize,
-            vShadowCoord
-        );
+    if(shadowsEnabled && d>0.0 && (components.y>0.0 || components.z>0.0)){
+        shadow=getShadowMask();
     }
 
     // ==========================================
     // ILUMINACIÓN AMBIENTAL
     // ==========================================
     vec3 ambient=color*ambientColor;
+    #ifdef USE_CLASSROOM_AMBIENT
+        if(components.x>0.0 && classroomAmbientGain>0.0){
+            ambient*=1.0+classroomAmbientGain*classroomWeight();
+        }
+    #endif
 
     // ==========================================
     // ILUMINACIÓN SOLAR
@@ -104,34 +107,28 @@ void main(){
     // ==========================================
     // REFLEJOS ESPECULARES
     // ==========================================
-    vec3 specular=lightColor*(0.16*s*shadow);
+    vec3 specular=lightColor*(specularStrength*s*shadow);
 
-    // ==========================================
-    // EFECTO FRESNEL
-    // ==========================================
-    float fresnel=pow(
-        1.0-max(dot(N,V),0.0),
-        5.0
-    );
+    // Componentes independientes del modelo de Phong
+    return ambient*components.x
+        +diffuse*components.y
+        +specular*components.z;
+}
 
-    vec3 rim=vec3(0.12,0.19,0.25)*fresnel*0.18;
-
-    // Resultado final
-    vec3 lit=ambient+diffuse+specular+rim;
+void main(){
+    vec3 N=normalize(vNormal);
+    vec3 lit;
 
     // ==========================================
     // MODOS DE VISUALIZACIÓN
     // ==========================================
     if(mode==1){
         lit=N*0.5+0.5;
-    }
-
-    if(mode==2){
+    }else if(mode==2){
         lit=vec3(gl_FragCoord.z);
+    }else{
+        lit=phongLighting(N);
     }
-
-    // Activar componentes seleccionados
-    lit*=components;
 
     gl_FragColor=vec4(
         lit,
