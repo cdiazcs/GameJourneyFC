@@ -1,5 +1,5 @@
 .gjar-root .gjar-trigger,.gjar-root .gjar-close,.gjar-root .gjar-retry{font:600 14px system-ui,sans-serif;color:#fff;background:#9d473a;border:1px solid #ffffff35;border-radius:8px;padding:11px 15px;cursor:pointer}
-.gjar-root .gjar-trigger{box-sizing:border-box;position:fixed;right:max(18px,env(safe-area-inset-right));top:max(18px,env(safe-area-inset-top));z-index:20;max-width:calc(100vw - 36px);display:flex;align-items:center;gap:12px;padding:12px 16px;text-align:left;background:#15222de8;border:1px solid #ffffff30;border-left:3px solid #ad3940;border-radius:12px;box-shadow:0 5px 20px #0005;transition:background .15s,border-color .15s}
+.gjar-root .gjar-trigger{box-sizing:border-box;position:fixed;right:max(18px,env(safe-area-inset-right));top:max(84px,env(safe-area-inset-top));z-index:20;max-width:calc(100vw - 36px);display:flex;align-items:center;gap:12px;padding:12px 16px;text-align:left;background:#15222de8;border:1px solid #ffffff30;border-left:3px solid #ad3940;border-radius:12px;box-shadow:0 5px 20px #0005;transition:background .15s,border-color .15s}
 .gjar-root .gjar-trigger:hover{background:#263949f2;border-color:#e3d4a780}
 .gjar-root .gjar-trigger-icon{display:flex;flex:0 0 26px;color:#e3d4a7}
 .gjar-root .gjar-trigger-icon svg{width:26px;height:26px}

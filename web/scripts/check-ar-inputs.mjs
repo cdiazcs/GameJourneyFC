@@ -13,8 +13,8 @@ if(stage<3)flags.push('--use-fake-ui-for-media-stream');
 if(stage>=3)flags.push(args.includes('--reject-screen')?'--auto-reject-capture':'--auto-select-tab-capture-source-by-title=AR source capture fixture','--enable-usermedia-screen-capturing');
 if(option('--camera',null))flags.push('--use-file-for-fake-video-capture='+path.resolve(option('--camera')));
 const browser=await chromium.launch({channel:option('--channel','chrome'),headless:true,args:flags});
-const report={stage,base,browser:browser.version(),physicalCamera:false,nativeSimulatedCamera:true,checks:[],pageErrors:[]};
-const context=await browser.newContext({viewport:{width:1280,height:1000},permissions:['camera'],ignoreHTTPSErrors:args.includes('--local-test-tls')}),page=await context.newPage();
+const report={stage,base,browser:browser.version(),physicalCamera:false,nativeSimulatedCamera:true,mobileEmulation:args.includes('--mobile'),localSelfSignedTLS:args.includes('--local-test-tls'),checks:[],pageErrors:[]};
+const context=await browser.newContext({viewport:args.includes('--mobile')?{width:390,height:844}:{width:1280,height:1000},isMobile:args.includes('--mobile'),hasTouch:args.includes('--mobile'),permissions:['camera'],ignoreHTTPSErrors:args.includes('--local-test-tls')}),page=await context.newPage();
 page.on('pageerror',error=>report.pageErrors.push({message:error.message,stack:error.stack}));
 const status=()=>page.locator('.gjar-status');
 const waitState=state=>page.waitForFunction(state=>document.querySelector('.gjar-status')?.dataset.state===state,state,{timeout:60000});
@@ -51,6 +51,20 @@ try{
         await page.locator('.gjar-source-activate').click();await waitState(expected);
         const video=await remember();results.push({photo,uploadedName:'sin-identidad.jpeg',state:await status().getAttribute('data-state'),video});
         await page.screenshot({path:path.join(output,expected+'.png'),fullPage:true});
+      }
+      return results;
+    });
+    if(stage>=4)await check('PNG y WebP reconocidos mediante sus píxeles',async()=>{
+      const results=[];
+      for(const type of ['image/png','image/webp']){
+        const data=await page.evaluate(async({base,type})=>{
+          const image=new Image();image.src=base+'/targets/salon_r.jpg';await image.decode();
+          const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+          canvas.getContext('2d').drawImage(image,0,0);return canvas.toDataURL(type,.95).split(',')[1];
+        },{base,type});
+        await page.locator('.gjar-source-file').setInputFiles({name:'imagen-local',mimeType:type,buffer:Buffer.from(data,'base64')});await ready();
+        await page.locator('.gjar-source-activate').click();await waitState('room-recognized');await remember();
+        results.push({type,state:await status().getAttribute('data-state')});
       }
       return results;
     });

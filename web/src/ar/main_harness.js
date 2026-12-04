@@ -6,6 +6,7 @@ import {createGameAR} from './game_ar.js';
 import {createARSession} from './session.js';
 import {requestCamera,stopStream} from './camera.js';
 import {describeARState} from './status.js';
+import {readRenderProfile,configureTourShadow} from '../render-quality.js';
 
 export const flush=()=>new Promise(setImmediate);
 export async function startMainHarness({delayCleanup=false}={}){
@@ -28,8 +29,10 @@ export async function startMainHarness({delayCleanup=false}={}){
     querySelector:selector=>elements[selector.slice(1)],getElementById:id=>elements[id],pointerLockElement:null,
     exitPointerLock(){calls.pointerUnlock++;this.pointerLockElement=null;}};
   class Renderer{
+    capabilities={maxTextureSize:4096};
     constructor(options){this.domElement=options.canvas||new Surface();this.shadowMap={};this.info={render:{triangles:0}};this.map=!!options.canvas;}
     setPixelRatio(){}setSize(){}
+    getContext(){return {MAX_RENDERBUFFER_SIZE:1,MAX_VIEWPORT_DIMS:2,getParameter:key=>key===2?[4096,4096]:4096};}
     render(){if(this.map)calls.minimap++;else calls.render++;}
   }
   class Clock{
@@ -72,14 +75,16 @@ export async function startMainHarness({delayCleanup=false}={}){
   mainSource=mainSource.replace(marker,`    testProbe({player:p,clock,camera,avatar,
       state:()=>({...p,yaw,pitch,cameraMode,drag,keys:[...keys],arSuspended,frameRequest,elapsed})});\n`+marker);
   const names=['THREE','updateAcademic','makeBuilding','createNPCSystem','makePlayer','movePlayer','createGameARIntegration',
-    'document','fetch','addEventListener','requestAnimationFrame','cancelAnimationFrame','innerWidth','innerHeight','devicePixelRatio','testProbe'];
+    'document','fetch','addEventListener','requestAnimationFrame','cancelAnimationFrame','innerWidth','innerHeight','devicePixelRatio','testProbe',
+    'location','readRenderProfile','createTourRenderer','configureTourShadow'];
   const values=[{...Three,WebGLRenderer:Renderer,Clock},()=>{},()=>({solids:[],surfaces:[],materials:{}}),
     ()=>({update(){calls.npcs++;}}),()=>({group:new Three.Group(),animate(){calls.animate++;}}),
     (player,dx,dz)=>{calls.move++;player.x+=dx;player.z+=dz;},
     options=>(integration=browserFactory(options)),doc,
     async()=>({ok:true,json:async()=>({spawn:[-3,0,2],floorHeight:3.4})}),
     win.addEventListener.bind(win),callback=>{const id=++frameId;frames.set(id,callback);return id;},id=>frames.delete(id),
-    1280,720,1,value=>{probe=value;}];
+    1280,720,1,value=>{probe=value;},
+    {search:''},readRenderProfile,()=>new Renderer(),configureTourShadow];
   await new Function(...names,mainSource+'\nreturn main();')(...values);
   function key(code,{repeat=false}={}){
     const event={code,repeat,target:doc.body,defaultPrevented:false,stopped:false,
