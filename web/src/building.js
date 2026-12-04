@@ -1,6 +1,7 @@
 
 import * as THREE from 'three';
 import {academicMaterial} from './academic.js';
+import {classroomFalloffBounds} from './classroom-lighting.js';
 import {bounds} from './collision.js';
 
 export function makeBuilding(data,scene){
@@ -48,13 +49,14 @@ export function makeBuilding(data,scene){
     tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
     tex.anisotropy=4;
 
+    const classroomBounds=classroomFalloffBounds(data.floorHeight);
     for(const [name,color] of Object.entries(palette)){
 
         materials[name]=academicMaterial(
             color,
             name==='brick'?tex:null,
             name==='glass'?0.45:1,
-            finish[name]
+            {...finish[name],classroomBounds}
         );
     }
 

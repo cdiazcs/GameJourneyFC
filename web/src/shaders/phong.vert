@@ -2,6 +2,9 @@
 varying vec3 vNormal;
 varying vec3 vViewPosition;
 varying vec2 vUV;
+#ifdef USE_CLASSROOM_AMBIENT
+    varying vec3 vBuildingPosition;
+#endif
 uniform vec2 uvTileSize;
 #include <common>
 #include <shadowmap_pars_vertex>
@@ -36,6 +39,11 @@ void main(){
             )
         );
 
+    #endif
+
+    #ifdef USE_CLASSROOM_AMBIENT
+        // Coordenadas del modelo arquitectónico tras aplicar la instancia.
+        vBuildingPosition=p.xyz;
     #endif
 
     // Posición en el mundo

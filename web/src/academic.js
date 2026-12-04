@@ -1,5 +1,6 @@
 
 import * as THREE from 'three';
+import {classroomAmbientGain} from './classroom-lighting.js';
 import {readGraphicsSettings} from './graphics-settings.js';
 import {effectiveComponents, isTransparentPass} from './graphics-controls.js';
 import {createGraphicsPanel} from './graphics-panel.js';
@@ -35,6 +36,16 @@ export function academicMaterial(color, map=null, alpha=1, options={}){
         }
     ]);
 
+    const classroomBounds=options.classroomBounds;
+    const defines={};
+    if(classroomBounds){
+        defines.USE_CLASSROOM_AMBIENT=1;
+        uniforms.classroomX={value:classroomBounds.x};
+        uniforms.classroomY={value:classroomBounds.y};
+        uniforms.classroomZ={value:classroomBounds.z};
+        uniforms.classroomAmbientGain={value:classroomAmbientGain(graphicsSettings.ambient)};
+    }
+
     if(map){
         map.colorSpace=THREE.SRGBColorSpace;
         uniforms.colorMap.value=map;
@@ -46,6 +57,7 @@ export function academicMaterial(color, map=null, alpha=1, options={}){
         transparent:alpha<1,
         depthWrite:alpha===1,
         lights:true,
+        defines,
         uniforms
     });
 }
@@ -59,6 +71,7 @@ export function updateAcademic(materials,camera,mode,components,sun){
     }
     graphicsPanel?.sync(components,mode);
     const weights=effectiveComponents(components,graphicsSettings);
+    const classroomGain=classroomAmbientGain(graphicsSettings.ambient);
 
     // Three.js actualiza las luces en espacio de vista por cada cámara.
     // Conservamos la firma para el recorrido y AR; sun ya no es necesario.
@@ -72,6 +85,9 @@ export function updateAcademic(materials,camera,mode,components,sun){
 
         m.uniforms.components.value.set(...weights);
         m.uniforms.ambientColor.value.copy(ambientTint).multiplyScalar(graphicsSettings.ambient);
+        if(m.uniforms.classroomAmbientGain){
+            m.uniforms.classroomAmbientGain.value=classroomGain;
+        }
         m.uniforms.shadowsEnabled.value=graphicsSettings.shadowsEnabled;
 
         // Los modos técnicos deben representar la superficie más próxima, incluso si es vidrio.

@@ -15,6 +15,27 @@ uniform float specularStrength;
 uniform float shininess;
 uniform bool shadowsEnabled;
 
+#ifdef USE_CLASSROOM_AMBIENT
+    varying vec3 vBuildingPosition;
+    uniform vec4 classroomX[3];
+    uniform vec4 classroomY;
+    uniform vec4 classroomZ;
+    uniform float classroomAmbientGain;
+
+    float axisFalloff(float p,vec4 edges){
+        return smoothstep(edges.x,edges.y,p)*(1.0-smoothstep(edges.z,edges.w,p));
+    }
+
+    float classroomWeight(){
+        float yz=axisFalloff(vBuildingPosition.y,classroomY)*axisFalloff(vBuildingPosition.z,classroomZ);
+        if(yz==0.0) return 0.0;
+
+        float x=vBuildingPosition.x;
+        float across=max(axisFalloff(x,classroomX[0]),axisFalloff(x,classroomX[1]));
+        return yz*max(across,axisFalloff(x,classroomX[2]));
+    }
+#endif
+
 // Uniforms de luces y sombras de Three.js r160.
 #if NUM_DIR_LIGHTS > 0
     struct DirectionalLight {
@@ -72,6 +93,11 @@ vec3 phongLighting(vec3 N){
     // ILUMINACIÓN AMBIENTAL
     // ==========================================
     vec3 ambient=color*ambientColor;
+    #ifdef USE_CLASSROOM_AMBIENT
+        if(components.x>0.0 && classroomAmbientGain>0.0){
+            ambient*=1.0+classroomAmbientGain*classroomWeight();
+        }
+    #endif
 
     // ==========================================
     // ILUMINACIÓN SOLAR
