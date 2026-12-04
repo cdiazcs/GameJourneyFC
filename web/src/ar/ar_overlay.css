@@ -1,0 +1,37 @@
+.gjar-root .gjar-trigger,.gjar-root .gjar-close,.gjar-root .gjar-retry{font:600 14px system-ui,sans-serif;color:#fff;background:#9d473a;border:1px solid #ffffff35;border-radius:8px;padding:11px 15px;cursor:pointer}
+.gjar-root .gjar-trigger{box-sizing:border-box;position:fixed;right:max(18px,env(safe-area-inset-right));top:max(18px,env(safe-area-inset-top));z-index:20;max-width:calc(100vw - 36px);display:flex;align-items:center;gap:12px;padding:12px 16px;text-align:left;background:#15222de8;border:1px solid #ffffff30;border-left:3px solid #ad3940;border-radius:12px;box-shadow:0 5px 20px #0005;transition:background .15s,border-color .15s}
+.gjar-root .gjar-trigger:hover{background:#263949f2;border-color:#e3d4a780}
+.gjar-root .gjar-trigger-icon{display:flex;flex:0 0 26px;color:#e3d4a7}
+.gjar-root .gjar-trigger-icon svg{width:26px;height:26px}
+.gjar-root .gjar-trigger-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+.gjar-root .gjar-trigger-title{font-size:15px;font-weight:650;line-height:1.2}
+.gjar-root .gjar-trigger-hint{font-size:11px;font-weight:400;color:#d2dde2;line-height:1.3}
+.gjar-root .gjar-trigger[data-loading="true"]{border-color:#e3d4a7;cursor:progress}
+.gjar-root .gjar-trigger[data-compact="true"]{flex-direction:column;padding:8px 4px;gap:5px;text-align:center}
+.gjar-root .gjar-trigger[data-compact="true"] .gjar-trigger-icon{flex-basis:auto}
+.gjar-root .gjar-trigger[data-compact="true"] .gjar-trigger-icon svg{width:18px;height:18px}
+.gjar-root .gjar-trigger[data-compact="true"] .gjar-trigger-title{font-size:11px}
+.gjar-root .gjar-trigger[data-compact="true"] .gjar-trigger-hint{font-size:9px}
+.gjar-root [hidden]{display:none!important}
+.gjar-root button:disabled{opacity:.6;cursor:wait}
+.gjar-root button:focus-visible{outline:3px solid #e3d4a7;outline-offset:3px}
+.gjar-root .gjar-dialog{box-sizing:border-box;padding:20px;width:min(920px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:#fff;background:#15222d;border:1px solid #ffffff35;border-radius:14px;font:15px system-ui,sans-serif}
+.gjar-root .gjar-dialog::backdrop{background:#09121bd9}
+.gjar-root .gjar-header,.gjar-root .gjar-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.gjar-root .gjar-title{font-size:22px;margin:0;color:#fff}
+.gjar-root .gjar-instructions{color:#e3d4a7;line-height:1.5;margin:14px 0}
+.gjar-root .gjar-status{color:#f4f2ed;background:#283949;border-left:4px solid #a9b9c4;border-radius:6px;margin:12px 0;padding:12px;line-height:1.4}
+.gjar-root .gjar-status[data-state$="recognized"]{border-color:#82ba88}
+.gjar-root .gjar-status[data-state="tracking-lost"]{border-color:#e1b96e}
+.gjar-root .gjar-status[data-state$="error"]{border-color:#e49082}
+.gjar-root .gjar-viewport{position:relative;isolation:isolate;overflow:hidden;width:100%;height:clamp(220px,53dvh,520px);background:#0d151e;border-radius:10px}
+.gjar-root .gjar-viewport canvas,.gjar-root .gjar-viewport video{position:absolute;display:block}
+.gjar-root .gjar-footer{margin-top:14px}
+.gjar-root .gjar-sources{display:flex;flex-wrap:wrap;align-items:end;gap:10px;padding:12px;background:#0d151e80;border:1px solid #ffffff20;border-radius:8px}
+.gjar-root .gjar-source-field{display:flex;flex:1 1 200px;flex-direction:column;gap:5px;margin:0;color:#d2dde2;font:12px system-ui,sans-serif}
+.gjar-root .gjar-sources select,.gjar-root .gjar-sources input{box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:9px;color:#fff;background:#283949;border:1px solid #ffffff35;border-radius:6px;font:13px system-ui,sans-serif}
+.gjar-root .gjar-source-hint{flex-basis:100%;font:12px/1.5 system-ui,sans-serif;color:#d2dde2;margin:0}
+.gjar-root .gjar-source-activate{padding:9px 13px;color:#fff;background:#9d473a;border:1px solid #ffffff35;border-radius:6px;cursor:pointer;font:600 13px system-ui,sans-serif}
+.gjar-root .gjar-shortcuts{color:#d2dde2;font-size:12px;letter-spacing:normal}
+.gjar-root .gjar-notice{position:fixed;z-index:20;right:18px;top:66px;max-width:min(360px,calc(100vw - 36px));padding:12px;color:#fff;background:#62362d;border-radius:8px;font:14px system-ui,sans-serif}
+@media(max-width:600px){.gjar-root .gjar-dialog{padding:14px}.gjar-root .gjar-title{font-size:19px}.gjar-root .gjar-trigger{right:max(12px,env(safe-area-inset-right));padding:9px 12px;gap:8px;max-width:calc(100vw - 24px)}.gjar-root .gjar-viewport{height:48dvh}}

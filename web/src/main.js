@@ -5,6 +5,7 @@ import { createNPCSystem } from './npc.js';
 import { makePlayer } from './player.js';
 import { movePlayer } from './collision.js';
 import './style.css';
+import { createGameARIntegration } from './ar/game_ar_browser.js';
 
 async function main() {
     const status = document.querySelector('#status');
@@ -149,6 +150,9 @@ async function main() {
     let cameraMode = 3;
 
     const keys = new Set();
+    let arSuspended = false;
+    let frameRequest = 0;
+    let gameAR = null;
 
     function reset() {
         [p.x, p.y, p.z] = data.spawn;
@@ -168,6 +172,7 @@ async function main() {
     // ==========================================
 
     addEventListener('keydown', (e) => {
+        if (arSuspended && e.code !== 'KeyV') return;
         keys.add(e.code);
 
         if (
@@ -183,6 +188,7 @@ async function main() {
 
         if (e.code === 'KeyV') {
             cameraMode = cameraMode === 3 ? 1 : 3;
+            gameAR?.setCameraMode(cameraMode);
         }
 
         if (['Digit1', 'Digit2', 'Digit3'].includes(e.code)) {
@@ -216,6 +222,7 @@ async function main() {
     // ==========================================
 
     renderer.domElement.addEventListener('pointerdown', (e) => {
+        if (arSuspended) return;
         drag = true;
         renderer.domElement.setPointerCapture(e.pointerId);
     });
@@ -229,6 +236,7 @@ async function main() {
     });
 
     renderer.domElement.addEventListener('pointermove', (e) => {
+        if (arSuspended) return;
         if (drag) {
             yaw -= e.movementX * 0.004;
 
@@ -273,6 +281,25 @@ async function main() {
 
     const hit = new THREE.Vector3();
 
+    gameAR = createGameARIntegration({
+        gameSurface: renderer.domElement,
+        onSuspend() {
+            arSuspended = true;
+            keys.clear();
+            drag = false;
+            cancelAnimationFrame(frameRequest);
+            frameRequest = 0;
+            return () => {
+                keys.clear();
+                drag = false;
+                clock.getDelta();
+                arSuspended = false;
+                if (!frameRequest) frameRequest = requestAnimationFrame(tick);
+            };
+        }
+    });
+    gameAR.setCameraMode(cameraMode);
+
     status?.remove();
 
     // ==========================================
@@ -280,6 +307,8 @@ async function main() {
     // ==========================================
 
     function tick() {
+        frameRequest = 0;
+        if (arSuspended) return;
         const dt = Math.min(clock.getDelta(), 0.04);
 
         elapsed += dt;
@@ -471,7 +500,7 @@ async function main() {
             `${Math.round(1 / Math.max(dt, 0.001))} FPS aprox. · ` +
             `${renderer.info.render.triangles.toLocaleString()} triángulos · prototipo`;
 
-        requestAnimationFrame(tick);
+        frameRequest = requestAnimationFrame(tick);
     }
 
     tick();

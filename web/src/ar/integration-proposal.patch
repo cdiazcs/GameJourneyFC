@@ -1,0 +1,107 @@
+--- a/web/src/main.js
++++ b/web/src/main.js
+@@ -5,6 +5,7 @@
+ import { makePlayer } from './player.js';
+ import { movePlayer } from './collision.js';
+ import './style.css';
++import { createGameARIntegration } from './ar/game_ar_browser.js';
+ 
+ async function main() {
+     const status = document.querySelector('#status');
+@@ -149,6 +150,9 @@
+     let cameraMode = 3;
+ 
+     const keys = new Set();
++    let arSuspended = false;
++    let frameRequest = 0;
++    let gameAR = null;
+ 
+     function reset() {
+         [p.x, p.y, p.z] = data.spawn;
+@@ -168,6 +172,7 @@
+     // ==========================================
+ 
+     addEventListener('keydown', (e) => {
++        if (arSuspended && e.code !== 'KeyV') return;
+         keys.add(e.code);
+ 
+         if (
+@@ -183,6 +188,7 @@
+ 
+         if (e.code === 'KeyV') {
+             cameraMode = cameraMode === 3 ? 1 : 3;
++            gameAR?.setCameraMode(cameraMode);
+         }
+ 
+         if (['Digit1', 'Digit2', 'Digit3'].includes(e.code)) {
+@@ -216,6 +222,7 @@
+     // ==========================================
+ 
+     renderer.domElement.addEventListener('pointerdown', (e) => {
++        if (arSuspended) return;
+         drag = true;
+         renderer.domElement.setPointerCapture(e.pointerId);
+     });
+@@ -229,6 +236,7 @@
+     });
+ 
+     renderer.domElement.addEventListener('pointermove', (e) => {
++        if (arSuspended) return;
+         if (drag) {
+             yaw -= e.movementX * 0.004;
+ 
+@@ -273,6 +281,25 @@
+ 
+     const hit = new THREE.Vector3();
+ 
++    gameAR = createGameARIntegration({
++        gameSurface: renderer.domElement,
++        onSuspend() {
++            arSuspended = true;
++            keys.clear();
++            drag = false;
++            cancelAnimationFrame(frameRequest);
++            frameRequest = 0;
++            return () => {
++                keys.clear();
++                drag = false;
++                clock.getDelta();
++                arSuspended = false;
++                if (!frameRequest) frameRequest = requestAnimationFrame(tick);
++            };
++        }
++    });
++    gameAR.setCameraMode(cameraMode);
++
+     status?.remove();
+ 
+     // ==========================================
+@@ -280,6 +307,8 @@
+     // ==========================================
+ 
+     function tick() {
++        frameRequest = 0;
++        if (arSuspended) return;
+         const dt = Math.min(clock.getDelta(), 0.04);
+ 
+         elapsed += dt;
+@@ -471,7 +500,7 @@
+             `${Math.round(1 / Math.max(dt, 0.001))} FPS aprox. · ` +
+             `${renderer.info.render.triangles.toLocaleString()} triángulos · prototipo`;
+ 
+-        requestAnimationFrame(tick);
++        frameRequest = requestAnimationFrame(tick);
+     }
+ 
+     tick();
+--- a/web/vite.config.js
++++ b/web/vite.config.js
+@@ -10,7 +10,7 @@
+     name:'ar-import-map',
+     configResolved(config){base=config.base;},
+     transformIndexHtml:{order:'post',handler(html,context){
+-      if(!context.path.endsWith('/ar.html'))return;
++      if(!context.path.endsWith('/ar.html')&&!context.path.endsWith('/index.html')&&context.path!=='/')return;
+       const chunk=context.bundle&&Object.values(context.bundle).find(item=>item.type==='chunk'&&item.facadeModuleId===bridge);
+       if(context.bundle&&!chunk)throw new Error('No se encontró el módulo Three compartido para AR.');
+       const url=base+(chunk?chunk.fileName:'src/ar/three-bridge.js');
