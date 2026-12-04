@@ -1,0 +1,5 @@
+# Entorno aislado verificado con CPython 3.14 (sin paquetes globales/MSYS2).
+# Para el demo con ventana usar requirements-ar-desktop.txt en otro entorno.
+numpy==2.5.5
+opencv-python-headless==4.14.0.94
+Pillow==12.3.0
