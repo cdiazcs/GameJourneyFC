@@ -1,7 +1,34 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UNI Ciencias · Realidad aumentada</title>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<style>*{box-sizing:border-box}body{font:16px system-ui;background:#17232e;color:#f4f2ed;margin:0}main{max-width:1000px;margin:auto;padding:20px}h1{margin:.4em 0}a{color:#f2c7a9}button{background:#9d473a;color:white;border:0;border-radius:6px;padding:12px;cursor:pointer}button:disabled{opacity:.5;cursor:default}#container{position:relative;overflow:hidden;width:100%;height:min(56vh,520px);background:#0d151e;border-radius:10px}#container canvas,#container video{position:absolute}#status{padding:12px;background:#283949;border-radius:6px}section{display:flex;gap:16px;flex-wrap:wrap}figure{margin:0}figure img{height:140px;max-width:100%;object-fit:contain}small{display:block;color:#bbc7d0}label{display:block;margin:12px 0}</style></head><body><main>
-<a href="./">← Volver al recorrido 3D</a><h1>UNI Ciencias · Realidad aumentada</h1><p>Muestra una de las fotografías registradas desde tu celular. La maqueta o el guía 3D aparecerán al reconocerla y desaparecerán al retirarla.</p>
-<button id="start">Activar cámara</button> <button id="stop" disabled>Detener</button> <button id="download" disabled>Descargar targets.mind</button>
-<label>Archivo compilado opcional (.mind): <input id="targetFile" type="file" accept=".mind"></label><small>La primera ejecución intenta compilar las dos fotografías automáticamente. Requiere Internet para MindAR. También puedes cargar un archivo compilado en el <a href="https://hiukim.github.io/mind-ar-js-doc/tools/compile/" target="_blank" rel="noopener">compilador oficial</a>, en orden fachada, salón R.</small>
-<p id="status" role="status">Cámara detenida</p><div id="container"></div><h2>Imágenes objetivo</h2><section><figure><a href="./targets/fachada.jpg" download><img src="./targets/fachada.jpg" alt="Fachada real"></a><figcaption>1. Fachada — maqueta</figcaption></figure><figure><a href="./targets/salon_r.jpg" download><img src="./targets/salon_r.jpg" alt="Salón R real"></a><figcaption>2. Salón R — guía 3D</figcaption></figure></section><p><small>Descarga las imágenes y muéstralas en el celular sin recortarlas. No se guardan los fotogramas de cámara por el código de esta aplicación.</small></p></main><script type="module" src="/src/ar.js"></script></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UNI Ciencias · Realidad aumentada</title>
+<style>
+*{box-sizing:border-box}body{font:16px system-ui;background:#17232e;color:#f4f2ed;margin:0}main{max-width:1000px;margin:auto;padding:20px}h1{margin:.4em 0}a{color:#f2c7a9}button{background:#9d473a;color:white;border:0;border-radius:6px;padding:12px;cursor:pointer}button:disabled{opacity:.5;cursor:default}.actions{display:flex;gap:10px;flex-wrap:wrap}#container{position:relative;overflow:hidden;width:100%;height:min(56vh,520px);background:#0d151e;border-radius:10px}#container canvas,#container video{position:absolute}#status{padding:12px;background:#283949;border-radius:6px;border-left:4px solid #a9b9c4}#status[data-state$="recognized"]{border-color:#82ba88}#status[data-state="tracking-lost"]{border-color:#e1b96e}#status[data-state$="error"]{border-color:#e49082}section{display:flex;gap:20px;flex-wrap:wrap}figure{margin:0}figure img{height:160px;max-width:100%;object-fit:contain}small{display:block;color:#bbc7d0}label{display:block;margin:12px 0}details{margin:16px 0}summary{cursor:pointer}#instructions{line-height:1.6}
+</style>
+</head>
+<body><main>
+<a href="./">← Volver al recorrido 3D</a>
+<h1>UNI Ciencias · Realidad aumentada</h1>
+<p id="instructions">Abre una de las fotografías de abajo en tu celular y muéstrala completa a la cámara. Mantén el teléfono quieto al principio y evita reflejos. La fachada muestra la maqueta; el salón R muestra el avatar.</p>
+<div id="source-controls" class="gjar-root"></div>
+<div class="actions">
+<button id="start">Activar cámara</button>
+<button id="stop" disabled>Detener</button>
+<button id="download" disabled>Descargar targets activos</button>
+</div>
+<p id="status" role="status" aria-live="polite" data-state="inactive">Cámara desactivada</p>
+<div id="container" aria-label="Vista de realidad aumentada"></div>
+<details><summary>Usar otro archivo de fotografías</summary>
+<label>Archivo alternativo (.mind): <input id="targetFile" type="file" accept=".mind"></label>
+<small>Normalmente se usa el archivo incluido en la página. Selecciona otro solo si tu equipo lo recompiló con las mismas fotografías: fachada primero, salón R después. La página comprueba que incluya dos imágenes; con un archivo alternativo no puede confirmar que sean las fotografías incluidas.</small>
+</details>
+<h2>Fotografías para reconocer</h2>
+<section>
+<figure><a href="./targets/fachada.jpg" download><img src="./targets/fachada.jpg" alt="Fotografía completa de la fachada del pabellón R"></a><figcaption>Fachada → Maqueta 3D · <a href="./targets/fachada.jpg" download>Descargar foto</a></figcaption></figure>
+<figure><a href="./targets/salon_r.jpg" download><img src="./targets/salon_r.jpg" alt="Fotografía completa del salón R con pizarra y carpetas"></a><figcaption>Salón R → Avatar · <a href="./targets/salon_r.jpg" download>Descargar foto</a></figcaption></figure>
+</section>
+<p><small>Usa localhost o HTTPS y permite la cámara cuando pulses Activar. Se necesita Internet para cargar el reconocimiento. Los fotogramas no se guardan ni se envían por el código de esta aplicación. Al terminar, pulsa Detener.</small></p>
+</main><script type="module" src="/src/ar.js"></script></body>
+</html>

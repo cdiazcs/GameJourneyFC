@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "mindarVersion": "1.2.5",
+  "formatVersion": 2,
+  "backend": "tensorflow-js-cpu",
+  "tensorflowVersion": "4.16.0",
+  "jpegDecoder": "jpeg-js@0.4.4",
+  "compiledFile": "targets.mind",
+  "bytes": 1152680,
+  "sha256": "5cfe742a460dc8f07f8c21b3fba69dc5f066372763b5c5af795060d59243417c",
+  "targets": [
+    {
+      "index": 0,
+      "file": "fachada.jpg",
+      "sha256": "35f57fd35b3dbcf4130a9e2c797765b7b906195556d32b3059ee91e8b75f2ca2",
+      "width": 1000,
+      "height": 750,
+      "matchingPoints": 3102,
+      "trackingPoints": [
+        49,
+        32
+      ]
+    },
+    {
+      "index": 1,
+      "file": "salon_r.jpg",
+      "sha256": "5cbd661f3bb26690615a8e2b8ab62b69e5bc84903eb4ac5b7df7b09b3c91778b",
+      "width": 478,
+      "height": 850,
+      "matchingPoints": 1816,
+      "trackingPoints": [
+        45,
+        33
+      ]
+    }
+  ]
+}
