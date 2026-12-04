@@ -1,16 +1,24 @@
 import {resetGraphicsControls} from './graphics-controls.js';
 import {createFrameBenchmark} from './frame-benchmark.js';
+import {readRenderProfile, RENDER_PROFILES, renderProfileUrl} from './render-quality.js';
 import './graphics-panel.css';
 
 // El panel solo pertenece al recorrido. AR comparte el material, no esta interfaz.
 export function createGraphicsPanel(settings, initialComponents, doc = globalThis.document) {
     if (!doc?.getElementById('hud') || !doc.getElementById('mode')) return null;
+    const profile = readRenderProfile(doc.location.search);
     let components = initialComponents;
     const panel = doc.createElement('details');
     panel.id = 'graphics-panel';
     panel.innerHTML = `
         <summary>Calidad gráfica</summary>
         <div class="graphics-controls">
+            <label class="graphics-range">Perfil gráfico
+                <select data-render-profile aria-describedby="graphics-profile-note">
+                    ${RENDER_PROFILES.map(({id, label}) => `<option value="${id}">${label}</option>`).join('')}
+                </select>
+            </label>
+            <p class="graphics-caption" id="graphics-profile-note">Cambiar de perfil reinicia el recorrido.</p>
             <p class="graphics-caption">Iluminación Phong · teclas 1/2/3</p>
             <label class="graphics-toggle"><input type="checkbox" data-component="0"> 1 · Ambiental</label>
             <label class="graphics-range">Intensidad ambiental <output data-value="ambient"></output>
@@ -32,6 +40,8 @@ export function createGraphicsPanel(settings, initialComponents, doc = globalThi
                 <p class="graphics-caption" data-benchmark-result aria-live="polite">Mantén fija la cámara y no cambies los controles durante la medición.</p>
             </div>
         </div>`;
+    const profileSelect = panel.querySelector('[data-render-profile]');
+    profileSelect.value = profile.id;
     const toggles = [...panel.querySelectorAll('[data-component]')];
     const ranges = [...panel.querySelectorAll('[data-setting]')].map(input => ({
         input, key: input.dataset.setting, output: panel.querySelector(`[data-value="${input.dataset.setting}"]`)
@@ -48,13 +58,19 @@ export function createGraphicsPanel(settings, initialComponents, doc = globalThi
     function finishBenchmark(message) {
         benchmark.cancel();
         benchmarkButton.disabled = false;
-        benchmarkResult.textContent = message;
+        benchmarkResult.textContent = `${profile.label} · ${message}`;
     }
+    profileSelect.addEventListener('change', () => {
+        if (profileSelect.value === profile.id) return;
+        if (benchmark.active) finishBenchmark('Medición cancelada al cambiar de perfil.');
+        profileSelect.disabled = true;
+        doc.location.replace(renderProfileUrl(doc.location.href, profileSelect.value));
+    });
     benchmarkButton.addEventListener('click', () => {
         initialConfig = config();
         benchmark.start();
         benchmarkButton.disabled = true;
-        benchmarkResult.textContent = 'Midiendo… mantén la cámara fija durante 10 s.';
+        benchmarkResult.textContent = `${profile.label} · Midiendo… mantén la cámara fija durante 10 s.`;
         benchmarkButton.blur();
     });
     doc.addEventListener('visibilitychange', () => {
