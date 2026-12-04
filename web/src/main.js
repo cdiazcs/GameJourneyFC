@@ -4,6 +4,7 @@ import { makeBuilding } from './building.js';
 import { createNPCSystem } from './npc.js';
 import { makePlayer } from './player.js';
 import { movePlayer } from './collision.js';
+import { configureTourShadow, createTourRenderer, readRenderProfile } from './render-quality.js';
 import './style.css';
 import { createGameARIntegration } from './ar/game_ar_browser.js';
 
@@ -32,14 +33,9 @@ async function main() {
     // RENDERIZADOR Y SOMBRAS
     // ==========================================
 
-    const renderer = new THREE.WebGLRenderer({
-        antialias: false
-    });
-
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25));
+    const renderProfile = readRenderProfile(location.search);
+    const renderer = createTourRenderer(renderProfile);
     renderer.setSize(innerWidth, innerHeight);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     document.body.appendChild(renderer.domElement);
 
@@ -90,8 +86,7 @@ async function main() {
     sun.position.set(-20, 28, 12);
     sun.castShadow = true;
 
-    sun.shadow.mapSize.width = 2048;
-    sun.shadow.mapSize.height = 2048;
+    configureTourShadow(renderer, sun.shadow, renderProfile);
 
     sun.shadow.camera.near = 0.5;
     sun.shadow.camera.far = 100;

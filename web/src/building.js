@@ -1,6 +1,7 @@
 
 import * as THREE from 'three';
 import {academicMaterial} from './academic.js';
+import {classroomFalloffBounds} from './classroom-lighting.js';
 import {bounds} from './collision.js';
 
 export function makeBuilding(data,scene){
@@ -24,6 +25,21 @@ export function makeBuilding(data,scene){
         light:0xf5e8c8
     };
 
+    // Parámetros artísticos de Phong, no mediciones físicas.
+    const finish={
+        brick:{specularStrength:0.05,shininess:8,uvTileSize:[2.4,1.2]},
+        concrete:{specularStrength:0.08,shininess:12},
+        floor:{specularStrength:0.12,shininess:24},
+        stairs:{specularStrength:0.08,shininess:12},
+        wood:{specularStrength:0.15,shininess:24},
+        metal:{specularStrength:0.65,shininess:96},
+        glass:{specularStrength:0.8,shininess:128},
+        board:{specularStrength:0.08,shininess:16},
+        red:{specularStrength:0.15,shininess:32},
+        grass:{specularStrength:0.03,shininess:8},
+        light:{specularStrength:0.15,shininess:32}
+    };
+
     // Textura de ladrillo
     const tex=new THREE.TextureLoader().load(
         import.meta.env.BASE_URL+'textures/brick.jpg'
@@ -31,13 +47,16 @@ export function makeBuilding(data,scene){
 
     tex.colorSpace=THREE.SRGBColorSpace;
     tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+    tex.anisotropy=4;
 
+    const classroomBounds=classroomFalloffBounds(data.floorHeight);
     for(const [name,color] of Object.entries(palette)){
 
         materials[name]=academicMaterial(
             color,
             name==='brick'?tex:null,
-            name==='glass'?0.45:1
+            name==='glass'?0.45:1,
+            {...finish[name],classroomBounds}
         );
     }
 

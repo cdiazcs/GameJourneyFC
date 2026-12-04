@@ -1,0 +1,33 @@
+#graphics-panel {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 12;
+    width: min(260px, calc(100vw - 36px));
+    max-height: calc(100vh - 36px);
+    overflow: auto;
+    color: #f0f4f6;
+    background: #15222df2;
+    border: 1px solid #ffffff35;
+    border-radius: 12px;
+    padding: 12px;
+    font: 13px/1.4 system-ui, sans-serif;
+    pointer-events: auto;
+    color-scheme: dark;
+}
+#graphics-panel summary { cursor: pointer; font-weight: 700; }
+#graphics-panel .graphics-controls { display: grid; gap: 9px; margin-top: 10px; }
+#graphics-panel .graphics-caption { color: #c4d0d6; font-size: 12px; margin: 0; }
+#graphics-panel .graphics-toggle { display: flex; align-items: center; gap: 6px; }
+#graphics-panel .graphics-range { display: grid; grid-template-columns: 1fr auto; gap: 3px; }
+#graphics-panel output { font-variant-numeric: tabular-nums; }
+#graphics-panel input[type="range"] { grid-column: 1 / -1; width: 100%; margin: 0; }
+#graphics-panel input { accent-color: #d5b878; }
+#graphics-panel button { cursor: pointer; padding: 6px; border: 1px solid #ffffff40; border-radius: 6px; background: #253747; color: inherit; }
+@media (max-width: 680px) {
+    #graphics-panel:not([open]) { width: auto; }
+    #graphics-panel[open] { top: 54px; }
+}
+
+#graphics-panel .graphics-benchmark { display: grid; gap: 6px; border-top: 1px solid #ffffff30; padding-top: 9px; }
+#graphics-panel button:disabled { opacity: .65; cursor: default; }
